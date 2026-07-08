@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vokabu — Aprenda Alemão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c211f;
+    --teal:#14403d;
+    --teal-deep:#0d2e2b;
+    --cream:#faf5e8;
+    --card:#fbf8f0;
+    --ochre:#e2a13a;
+    --ochre-deep:#c67f1f;
+    --line: rgba(20,64,61,0.16);
+    --green-accent:#3f7d5c;
+    --de-black:#0b0c0d;
+    --de-red:#a12126;
+    --de-gold:#e2a13a;
+    --br-green:#0d3d24;
+    --br-yellow:#e2a13a;
+    --br-blue:#1c3d8f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at top right, rgba(226,161,58,0.12), transparent 55%),
+      radial-gradient(ellipse at bottom left, rgba(28,61,143,0.16), transparent 55%),
+      linear-gradient(155deg, var(--de-black) 0%, #12241c 35%, var(--br-green) 70%, var(--teal-deep) 100%);
+    color:var(--cream);
+    font-family:'Inter',sans-serif;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:28px 16px 40px;
+  }
+
+  .flag-ribbon{
+    height:4px;
+    width:100%;
+    border-radius:3px;
+    margin:2px 0 18px;
+    background:linear-gradient(90deg,
+      var(--de-black) 0%, var(--de-black) 16%,
+      var(--de-red) 16%, var(--de-red) 32%,
+      var(--de-gold) 32%, var(--de-gold) 48%,
+      var(--br-green) 52%, var(--br-green) 68%,
+      var(--br-yellow) 68%, var(--br-yellow) 84%,
+      var(--br-blue) 84%, var(--br-blue) 100%);
+    opacity:0.85;
+  }
+
+  .wrap{ width:100%; max-width:640px; }
+
+  header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    margin-bottom:22px;
+    gap:12px;
+  }
+  .title-block h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-style:italic;
+    font-size:28px;
+    margin:0 0 4px;
+    color:var(--cream);
+    letter-spacing:0.2px;
+  }
+  .title-block .sub{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ochre);
+    opacity:0.9;
+  }
+  .progress-badge{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    text-align:right;
+    color:var(--cream);
+    opacity:0.75;
+    white-space:nowrap;
+  }
+  .progress-badge b{ color:var(--ochre); font-weight:700; }
+
+  #audioWarning{
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    line-height:1.4;
+    background:rgba(226,161,58,0.12);
+    border:1px solid rgba(226,161,58,0.35);
+    color:var(--ochre);
+    padding:10px 14px;
+    border-radius:9px;
+    margin-bottom:14px;
+  }
+
+  /* search */
+  .searchbar{
+    display:flex;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .searchbar input{
+    flex:1;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.14);
+    border-radius:8px;
+    padding:10px 14px;
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    color:var(--cream);
+  }
+  .searchbar input::placeholder{ color:rgba(250,245,232,0.4); }
+  .searchbar input:focus{ outline:none; border-color:var(--ochre); }
+
+  /* category chips */
+  .chips{
+    display:flex;
+    gap:6px;
+    overflow-x:auto;
+    padding-bottom:10px;
+    margin-bottom:16px;
+    scrollbar-width:thin;
+  }
+  .chips::-webkit-scrollbar{ height:4px; }
+  .chips::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.2); border-radius:4px; }
+  .chip{
+    flex:none;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    padding:6px 12px;
+    border-radius:100px;
+    border:1px solid rgba(255,255,255,0.18);
+    background:transparent;
+    color:rgba(250,245,232,0.7);
+    cursor:pointer;
+    transition:all 0.15s ease;
+    white-space:nowrap;
+  }
+  .chip:hover{ border-color:var(--ochre); color:var(--cream); }
+  .chip.active{
+    background:var(--ochre);
+    border-color:var(--ochre);
+    color:var(--teal-deep);
+    font-weight:700;
+  }
+
+  /* card */
+  .stage{
+    perspective:1400px;
+    margin-bottom:18px;
+    position:relative;
+    z-index:1;
+  }
+  .card{
+    position:relative;
+    height:260px;
+    cursor:pointer;
+    transform-style:preserve-3d;
+    transition:transform 0.5s cubic-bezier(.2,.8,.2,1);
+  }
+  .card.flipped{ transform:rotateY(180deg); }
+  .face{
+    position:absolute;
+    inset:0;
+    backface-visibility:hidden;
+    border-radius:14px;
+    background:var(--card);
+    box-shadow: 0 18px 40px -14px rgba(0,0,0,0.45), 0 2px 0 rgba(0,0,0,0.05) inset;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding:32px;
+    text-align:center;
+    border:1px solid rgba(20,64,61,0.08);
+  }
+  .face.back{ transform:rotateY(180deg); }
+
+  .face .tag{
+    position:absolute;
+    top:16px; left:18px;
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--green-accent);
+    background:rgba(63,125,92,0.1);
+    padding:4px 9px;
+    border-radius:5px;
+  }
+  .face .lang-label{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ochre-deep);
+    margin-bottom:14px;
+  }
+  .face.front .word{
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:clamp(20px, 5vw, 30px);
+    color:var(--ink);
+    line-height:1.3;
+  }
+  .face.back .word{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:clamp(19px, 4.6vw, 27px);
+    color:var(--teal);
+    line-height:1.35;
+  }
+  .known-dot{
+    position:absolute;
+    top:16px; right:18px;
+    width:11px; height:11px;
+    border-radius:50%;
+    border:1.5px solid var(--ochre-deep);
+    background:transparent;
+  }
+  .known-dot.on{ background:var(--ochre-deep); }
+  .speak-btn{
+    position:absolute;
+    top:14px; right:38px;
+    width:26px; height:26px;
+    border-radius:50%;
+    border:1px solid rgba(20,64,61,0.2);
+    background:rgba(20,64,61,0.05);
+    color:var(--teal);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    cursor:pointer;
+    transition:all 0.15s ease;
+    line-height:1;
+  }
+  .speak-btn:hover{ background:var(--ochre); border-color:var(--ochre); color:var(--teal-deep); }
+  .speak-btn.speaking{ background:var(--ochre-deep); border-color:var(--ochre-deep); color:var(--cream); }
+  .hint{
+    position:absolute;
+    bottom:14px;
+    font-family:'Space Mono', monospace;
+    font-size:9.5px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:rgba(20,64,61,0.35);
+  }
+
+  /* controls */
+  .controls{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:8px;
+    position:relative;
+    z-index:2;
+  }
+  .ctrl-btn{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    background:rgba(255,255,255,0.06);
+    color:var(--cream);
+    border:1px solid rgba(255,255,255,0.16);
+    border-radius:9px;
+    padding:10px 16px;
+    cursor:pointer;
+    transition:all 0.15s ease;
+    display:flex; align-items:center; gap:6px;
+  }
+  .ctrl-btn:hover{ background:rgba(255,255,255,0.12); }
+  .ctrl-btn.primary{
+    background:var(--ochre);
+    border-color:var(--ochre);
+    color:var(--teal-deep);
+  }
+  .ctrl-btn.primary:hover{ background:var(--ochre-deep); }
+  .ctrl-btn.icon{ padding:10px 13px; }
+  .ctrl-btn:disabled{ opacity:0.3; cursor:default; }
+
+  .footer-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:18px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:rgba(250,245,232,0.45);
+  }
+  .footer-row button{
+    background:none; border:none;
+    color:rgba(250,245,232,0.55);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+
+  .empty-msg{
+    text-align:center;
+    padding:60px 20px;
+    color:rgba(250,245,232,0.5);
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+  }
+
+  /* mode tabs */
+  .mode-tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .mode-tab{
+    flex:1;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    padding:10px 8px;
+    border-radius:9px;
+    border:1px solid rgba(255,255,255,0.16);
+    background:rgba(255,255,255,0.05);
+    color:rgba(250,245,232,0.7);
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .mode-tab.active{
+    background:var(--ochre);
+    border-color:var(--ochre);
+    color:var(--teal-deep);
+    font-weight:700;
+  }
+
+  /* quiz */
+  .quiz-scorebar{
+    display:flex;
+    justify-content:space-between;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:rgba(250,245,232,0.75);
+    margin-bottom:14px;
+    padding:0 4px;
+  }
+  .quiz-scorebar b{ color:var(--ochre); }
+  .quiz-card{
+    background:var(--card);
+    border-radius:14px;
+    padding:32px 24px;
+    box-shadow: 0 18px 40px -14px rgba(0,0,0,0.45);
+    text-align:center;
+    margin-bottom:14px;
+  }
+  .quiz-lang-label{
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--ochre-deep);
+    margin-bottom:14px;
+  }
+  .quiz-question{
+    font-family:'Space Mono', monospace;
+    font-weight:700;
+    font-size:clamp(20px, 5.5vw, 28px);
+    color:var(--ink);
+    margin-bottom:22px;
+    line-height:1.3;
+  }
+  .quiz-options{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  .option-btn{
+    font-family:'Inter',sans-serif;
+    font-size:14px;
+    font-weight:500;
+    padding:14px 10px;
+    border-radius:9px;
+    border:1.5px solid rgba(20,64,61,0.18);
+    background:rgba(20,64,61,0.03);
+    color:var(--ink);
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  .option-btn:hover:not(:disabled){ border-color:var(--ochre-deep); }
+  .option-btn:disabled{ cursor:default; }
+  .option-btn.correct{ background:var(--green-accent); border-color:var(--green-accent); color:#fff; }
+  .option-btn.wrong{ background:#b3453d; border-color:#b3453d; color:#fff; }
+  .quiz-feedback{
+    margin-top:16px;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.5px;
+    min-height:16px;
+  }
+  .quiz-feedback.correct{ color:var(--green-accent); }
+  .quiz-feedback.wrong{ color:#e07a72; }
+
+  .stats-block{
+    margin-top:22px;
+    padding-top:16px;
+    border-top:1px solid rgba(255,255,255,0.12);
+  }
+  .stats-title{
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    letter-spacing:1.5px;
+    text-transform:uppercase;
+    color:var(--ochre);
+    margin-bottom:10px;
+  }
+  .stats-table{
+    width:100%;
+    border-collapse:collapse;
+    font-family:'Inter',sans-serif;
+    font-size:12.5px;
+    color:var(--cream);
+  }
+  .stats-table th{
+    text-align:left;
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:rgba(250,245,232,0.5);
+    padding:6px 4px;
+    border-bottom:1px solid rgba(255,255,255,0.14);
+  }
+  .stats-table td{
+    padding:7px 4px;
+    border-bottom:1px solid rgba(255,255,255,0.06);
+  }
+  .stats-table tr:last-child td{ border-bottom:none; }
+  .stats-table .pct-bar{
+    display:inline-block;
+    height:6px;
+    background:var(--ochre);
+    border-radius:3px;
+    vertical-align:middle;
+    margin-right:6px;
+  }
+  .stats-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:14px;
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    color:rgba(250,245,232,0.6);
+  }
+  .stats-footer button{
+    background:none; border:none;
+    color:rgba(250,245,232,0.55);
+    font-family:'Space Mono', monospace;
+    font-size:11px;
+    text-decoration:underline;
+    cursor:pointer;
+  }
+  .stats-empty{
+    color:rgba(250,245,232,0.4);
+    font-size:12.5px;
+    padding:8px 4px;
+  }
+
+  @media (max-width:480px){
+    .card{ height:230px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-block">
+      <h1>Vokabu</h1>
+      <div class="sub">Aprenda Alemão</div>
+    </div>
+    <div class="progress-badge" id="progressBadge">— / —</div>
+  </header>
+
+  <div class="flag-ribbon"></div>
+
+  <div id="audioWarning" style="display:none;"></div>
+
+  <div class="searchbar">
+    <input type="text" id="searchInput" placeholder="Buscar palavra em alemão ou português...">
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tabCards">📇 Cartões</button>
+    <button class="mode-tab" id="tabQuiz">❓ Quiz</button>
+  </div>
+
+  <div id="cardsSection">
+    <div id="cardArea">
+      <div class="stage">
+        <div class="card" id="card">
+          <div class="face front">
+            <span class="tag" id="tagFront">—</span>
+            <button class="speak-btn" id="speakFront" title="Ouvir pronúncia">🔊</button>
+            <span class="known-dot" id="dotFront"></span>
+            <div class="lang-label">Deutsch</div>
+            <div class="word" id="wordDE">—</div>
+            <div class="hint">toque para virar</div>
+          </div>
+          <div class="face back">
+            <span class="tag" id="tagBack">—</span>
+            <button class="speak-btn" id="speakBack" title="Ouvir pronúncia">🔊</button>
+            <span class="known-dot" id="dotBack"></span>
+            <div class="lang-label">Português</div>
+            <div class="word" id="wordPT">—</div>
+            <div class="hint">toque para virar</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="ctrl-btn icon" id="prevBtn" title="Anterior">←</button>
+        <button class="ctrl-btn" id="knownBtn">✓ Marcar como aprendida</button>
+        <button class="ctrl-btn icon" id="nextBtn" title="Próxima">→</button>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn primary" id="shuffleBtn">🔀 Embaralhar</button>
+      </div>
+    </div>
+
+    <div class="footer-row">
+      <span id="countLabel">575 palavras · 19 categorias</span>
+      <button id="resetBtn">reiniciar progresso</button>
+    </div>
+  </div>
+
+  <div id="quizSection" style="display:none;">
+    <div class="quiz-scorebar">
+      <span>Acertos: <b id="quizCorrect">0</b></span>
+      <span>Erros: <b id="quizWrong">0</b></span>
+      <span>Sequência: <b id="quizStreak">0</b></span>
+    </div>
+    <div class="quiz-card">
+      <div class="quiz-lang-label" id="quizDirLabel">Alemão → Português</div>
+      <div class="quiz-question" id="quizQuestion">—</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+    </div>
+    <div class="controls">
+      <button class="ctrl-btn primary" id="quizNextBtn" style="display:none;">Próxima pergunta →</button>
+    </div>
+
+    <div class="stats-block">
+      <div class="stats-title">Progresso do quiz por categoria</div>
+      <table class="stats-table">
+        <thead><tr><th>Categoria</th><th>%</th><th>Acertos</th></tr></thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+      <div class="stats-footer">
+        <span>Melhor sequência: <b id="bestStreak">0</b></span>
+        <button id="resetQuizBtn">reiniciar estatísticas</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// German x Portuguese vocabulary data, organized by category
+const VOCAB_DATA = [
+  // Saudações e frases básicas
+  ["Saudações", "Hallo", "Olá"],
+  ["Saudações", "Guten Morgen", "Bom dia"],
+  ["Saudações", "Guten Tag", "Boa tarde"],
+  ["Saudações", "Guten Abend", "Boa noite (saudação)"],
+  ["Saudações", "Gute Nacht", "Boa noite (despedida)"],
+  ["Saudações", "Tschüss", "Tchau"],
+  ["Saudações", "Auf Wiedersehen", "Até logo"],
+  ["Saudações", "Bis später", "Até mais tarde"],
+  ["Saudações", "Bis bald", "Até breve"],
+  ["Saudações", "Wie geht's?", "Como vai?"],
+  ["Saudações", "Mir geht es gut", "Estou bem"],
+  ["Saudações", "Danke", "Obrigado"],
+  ["Saudações", "Bitte", "Por favor / De nada"],
+  ["Saudações", "Entschuldigung", "Desculpa"],
+  ["Saudações", "Ja", "Sim"],
+  ["Saudações", "Nein", "Não"],
+  ["Saudações", "Vielleicht", "Talvez"],
+  ["Saudações", "Wie heißt du?", "Como você se chama?"],
+  ["Saudações", "Ich heiße...", "Meu nome é..."],
+  ["Saudações", "Woher kommst du?", "De onde você é?"],
+  ["Saudações", "Ich komme aus...", "Eu sou de..."],
+  ["Saudações", "Sprichst du Deutsch?", "Você fala alemão?"],
+  ["Saudações", "Ich verstehe nicht", "Eu não entendo"],
+  ["Saudações", "Können Sie das wiederholen?", "Você pode repetir?"],
+  ["Saudações", "Wie bitte?", "Como disse?"],
+  ["Saudações", "Herzlich willkommen", "Seja bem-vindo"],
+  ["Saudações", "Prost", "Saúde (brinde)"],
+  ["Saudações", "Guten Appetit", "Bom apetite"],
+  ["Saudações", "Alles Gute", "Tudo de bom"],
+  ["Saudações", "Viel Glück", "Boa sorte"],
+  ["Saudações", "Gesundheit", "Saúde (espirro)"],
+
+  // Números
+  ["Números", "eins", "um"],
+  ["Números", "zwei", "dois"],
+  ["Números", "drei", "três"],
+  ["Números", "vier", "quatro"],
+  ["Números", "fünf", "cinco"],
+  ["Números", "sechs", "seis"],
+  ["Números", "sieben", "sete"],
+  ["Números", "acht", "oito"],
+  ["Números", "neun", "nove"],
+  ["Números", "zehn", "dez"],
+  ["Números", "elf", "onze"],
+  ["Números", "zwölf", "doze"],
+  ["Números", "dreizehn", "treze"],
+  ["Números", "vierzehn", "quatorze"],
+  ["Números", "fünfzehn", "quinze"],
+  ["Números", "zwanzig", "vinte"],
+  ["Números", "dreißig", "trinta"],
+  ["Números", "vierzig", "quarenta"],
+  ["Números", "fünfzig", "cinquenta"],
+  ["Números", "sechzig", "sessenta"],
+  ["Números", "siebzig", "setenta"],
+  ["Números", "achtzig", "oitenta"],
+  ["Números", "neunzig", "noventa"],
+  ["Números", "hundert", "cem"],
+  ["Números", "tausend", "mil"],
+  ["Números", "die Million", "o milhão"],
+  ["Números", "erste", "primeiro"],
+  ["Números", "zweite", "segundo"],
+  ["Números", "dritte", "terceiro"],
+  ["Números", "letzte", "último"],
+  ["Números", "halb", "metade"],
+  ["Números", "das Prozent", "por cento"],
+  ["Números", "das Dutzend", "a dúzia"],
+  ["Números", "das Paar", "o par"],
+  ["Números", "die Nummer", "o número"],
+  ["Números", "zählen", "contar"],
+  ["Números", "plus", "mais"],
+  ["Números", "minus", "menos"],
+  ["Números", "mal", "vezes"],
+  ["Números", "geteilt durch", "dividido por"],
+  ["Números", "gleich", "igual"],
+  ["Números", "die Summe", "a soma"],
+
+  // Cores
+  ["Cores", "rot", "vermelho"],
+  ["Cores", "blau", "azul"],
+  ["Cores", "gelb", "amarelo"],
+  ["Cores", "grün", "verde"],
+  ["Cores", "schwarz", "preto"],
+  ["Cores", "weiß", "branco"],
+  ["Cores", "grau", "cinza"],
+  ["Cores", "braun", "marrom"],
+  ["Cores", "orange", "laranja"],
+  ["Cores", "lila", "roxo"],
+  ["Cores", "rosa", "rosa"],
+  ["Cores", "bunt", "colorido"],
+  ["Cores", "hell", "claro"],
+  ["Cores", "dunkel", "escuro"],
+  ["Cores", "golden", "dourado"],
+
+  // Família
+  ["Família", "die Familie", "a família"],
+  ["Família", "die Mutter", "a mãe"],
+  ["Família", "der Vater", "o pai"],
+  ["Família", "die Eltern", "os pais"],
+  ["Família", "der Sohn", "o filho"],
+  ["Família", "die Tochter", "a filha"],
+  ["Família", "der Bruder", "o irmão"],
+  ["Família", "die Schwester", "a irmã"],
+  ["Família", "die Großmutter", "a avó"],
+  ["Família", "der Großvater", "o avô"],
+  ["Família", "die Großeltern", "os avós"],
+  ["Família", "die Tante", "a tia"],
+  ["Família", "der Onkel", "o tio"],
+  ["Família", "der Cousin", "o primo"],
+  ["Família", "die Cousine", "a prima"],
+  ["Família", "die Ehefrau", "a esposa"],
+  ["Família", "der Ehemann", "o marido"],
+  ["Família", "der Schwiegervater", "o sogro"],
+  ["Família", "die Schwiegermutter", "a sogra"],
+  ["Família", "das Baby", "o bebê"],
+  ["Família", "das Kind", "a criança"],
+  ["Família", "die Kinder", "as crianças"],
+  ["Família", "der Freund", "o amigo / namorado"],
+  ["Família", "die Freundin", "a amiga / namorada"],
+  ["Família", "verheiratet", "casado"],
+  ["Família", "ledig", "solteiro"],
+
+  // Corpo humano
+  ["Corpo", "der Kopf", "a cabeça"],
+  ["Corpo", "das Haar", "o cabelo"],
+  ["Corpo", "das Gesicht", "o rosto"],
+  ["Corpo", "das Auge", "o olho"],
+  ["Corpo", "die Nase", "o nariz"],
+  ["Corpo", "der Mund", "a boca"],
+  ["Corpo", "das Ohr", "a orelha"],
+  ["Corpo", "der Hals", "o pescoço"],
+  ["Corpo", "die Schulter", "o ombro"],
+  ["Corpo", "der Arm", "o braço"],
+  ["Corpo", "die Hand", "a mão"],
+  ["Corpo", "der Finger", "o dedo"],
+  ["Corpo", "der Bauch", "a barriga"],
+  ["Corpo", "der Rücken", "as costas"],
+  ["Corpo", "das Bein", "a perna"],
+  ["Corpo", "das Knie", "o joelho"],
+  ["Corpo", "der Fuß", "o pé"],
+  ["Corpo", "die Haut", "a pele"],
+  ["Corpo", "das Herz", "o coração"],
+  ["Corpo", "der Zahn", "o dente"],
+  ["Corpo", "die Zunge", "a língua"],
+  ["Corpo", "die Lippe", "o lábio"],
+  ["Corpo", "der Bart", "a barba"],
+  ["Corpo", "der Nagel", "a unha"],
+  ["Corpo", "der Knochen", "o osso"],
+  ["Corpo", "der Muskel", "o músculo"],
+
+  // Comida e bebida
+  ["Comida", "das Essen", "a comida"],
+  ["Comida", "das Frühstück", "o café da manhã"],
+  ["Comida", "das Mittagessen", "o almoço"],
+  ["Comida", "das Abendessen", "o jantar"],
+  ["Comida", "das Brot", "o pão"],
+  ["Comida", "die Butter", "a manteiga"],
+  ["Comida", "der Käse", "o queijo"],
+  ["Comida", "die Milch", "o leite"],
+  ["Comida", "das Ei", "o ovo"],
+  ["Comida", "das Fleisch", "a carne"],
+  ["Comida", "das Hähnchen", "o frango"],
+  ["Comida", "der Fisch", "o peixe"],
+  ["Comida", "das Gemüse", "os legumes"],
+  ["Comida", "das Obst", "a fruta"],
+  ["Comida", "der Apfel", "a maçã"],
+  ["Comida", "die Banane", "a banana"],
+  ["Comida", "die Orange", "a laranja"],
+  ["Comida", "die Zitrone", "o limão"],
+  ["Comida", "die Traube", "a uva"],
+  ["Comida", "die Erdbeere", "o morango"],
+  ["Comida", "die Kartoffel", "a batata"],
+  ["Comida", "die Tomate", "o tomate"],
+  ["Comida", "die Zwiebel", "a cebola"],
+  ["Comida", "der Knoblauch", "o alho"],
+  ["Comida", "der Reis", "o arroz"],
+  ["Comida", "die Nudeln", "o macarrão"],
+  ["Comida", "die Suppe", "a sopa"],
+  ["Comida", "der Salat", "a salada"],
+  ["Comida", "der Zucker", "o açúcar"],
+  ["Comida", "das Salz", "o sal"],
+  ["Comida", "der Pfeffer", "a pimenta"],
+  ["Comida", "das Öl", "o óleo"],
+  ["Comida", "der Honig", "o mel"],
+  ["Comida", "die Sahne", "o creme de leite"],
+  ["Comida", "das Eis", "o sorvete"],
+  ["Comida", "die Schokolade", "o chocolate"],
+  ["Comida", "der Kuchen", "o bolo"],
+  ["Comida", "das Gebäck", "os doces / pastelaria"],
+  ["Comida", "der Kaffee", "o café"],
+  ["Comida", "der Tee", "o chá"],
+  ["Comida", "das Wasser", "a água"],
+  ["Comida", "der Saft", "o suco"],
+  ["Comida", "das Bier", "a cerveja"],
+  ["Comida", "der Wein", "o vinho"],
+  ["Comida", "die Flasche", "a garrafa"],
+  ["Comida", "das Glas", "o copo"],
+  ["Comida", "die Tasse", "a xícara"],
+  ["Comida", "der Teller", "o prato"],
+  ["Comida", "die Gabel", "o garfo"],
+  ["Comida", "das Messer", "a faca"],
+  ["Comida", "der Löffel", "a colher"],
+  ["Comida", "lecker", "saboroso"],
+  ["Comida", "süß", "doce"],
+  ["Comida", "sauer", "azedo"],
+  ["Comida", "salzig", "salgado"],
+  ["Comida", "scharf", "picante / apimentado"],
+  ["Comida", "bitter", "amargo"],
+  ["Comida", "frisch", "fresco"],
+  ["Comida", "roh", "cru"],
+  ["Comida", "gekocht", "cozido"],
+  ["Comida", "gebraten", "frito / assado"],
+
+  // Casa e móveis
+  ["Casa", "das Haus", "a casa"],
+  ["Casa", "die Wohnung", "o apartamento"],
+  ["Casa", "das Zimmer", "o quarto / cômodo"],
+  ["Casa", "das Schlafzimmer", "o quarto de dormir"],
+  ["Casa", "das Wohnzimmer", "a sala de estar"],
+  ["Casa", "die Küche", "a cozinha"],
+  ["Casa", "das Badezimmer", "o banheiro"],
+  ["Casa", "der Flur", "o corredor"],
+  ["Casa", "die Tür", "a porta"],
+  ["Casa", "das Fenster", "a janela"],
+  ["Casa", "die Wand", "a parede"],
+  ["Casa", "der Boden", "o chão"],
+  ["Casa", "die Decke", "o teto"],
+  ["Casa", "das Bett", "a cama"],
+  ["Casa", "der Tisch", "a mesa"],
+  ["Casa", "der Stuhl", "a cadeira"],
+  ["Casa", "das Sofa", "o sofá"],
+  ["Casa", "der Schrank", "o armário"],
+  ["Casa", "das Regal", "a estante"],
+  ["Casa", "die Lampe", "a luminária"],
+  ["Casa", "der Spiegel", "o espelho"],
+  ["Casa", "der Kühlschrank", "a geladeira"],
+  ["Casa", "der Herd", "o fogão"],
+  ["Casa", "die Waschmaschine", "a máquina de lavar"],
+  ["Casa", "der Garten", "o jardim"],
+  ["Casa", "der Balkon", "a varanda"],
+  ["Casa", "der Schlüssel", "a chave"],
+  ["Casa", "die Treppe", "a escada"],
+  ["Casa", "das Dach", "o telhado"],
+  ["Casa", "sauber", "limpo"],
+  ["Casa", "schmutzig", "sujo"],
+
+  // Roupas
+  ["Roupas", "die Kleidung", "a roupa"],
+  ["Roupas", "das Hemd", "a camisa"],
+  ["Roupas", "die Hose", "a calça"],
+  ["Roupas", "das Kleid", "o vestido"],
+  ["Roupas", "der Rock", "a saia"],
+  ["Roupas", "die Jacke", "a jaqueta"],
+  ["Roupas", "der Mantel", "o casaco"],
+  ["Roupas", "der Pullover", "o suéter"],
+  ["Roupas", "das T-Shirt", "a camiseta"],
+  ["Roupas", "die Unterwäsche", "a roupa íntima"],
+  ["Roupas", "die Socke", "a meia"],
+  ["Roupas", "der Schuh", "o sapato"],
+  ["Roupas", "der Stiefel", "a bota"],
+  ["Roupas", "der Hut", "o chapéu"],
+  ["Roupas", "die Mütze", "o gorro"],
+  ["Roupas", "der Handschuh", "a luva"],
+  ["Roupas", "der Schal", "o cachecol"],
+  ["Roupas", "der Gürtel", "o cinto"],
+  ["Roupas", "die Brille", "os óculos"],
+  ["Roupas", "die Tasche", "a bolsa"],
+  ["Roupas", "tragen", "vestir / usar / carregar"],
+  ["Roupas", "anziehen", "vestir-se"],
+  ["Roupas", "ausziehen", "despir-se"],
+
+  // Tempo e clima
+  ["Clima", "das Wetter", "o clima"],
+  ["Clima", "die Sonne", "o sol"],
+  ["Clima", "der Regen", "a chuva"],
+  ["Clima", "der Schnee", "a neve"],
+  ["Clima", "der Wind", "o vento"],
+  ["Clima", "die Wolke", "a nuvem"],
+  ["Clima", "der Himmel", "o céu"],
+  ["Clima", "das Gewitter", "a tempestade"],
+  ["Clima", "der Nebel", "a neblina"],
+  ["Clima", "kalt", "frio"],
+  ["Clima", "warm", "quente (agradável)"],
+  ["Clima", "heiß", "quente (muito)"],
+  ["Clima", "kühl", "fresco"],
+  ["Clima", "es regnet", "está chovendo"],
+  ["Clima", "es schneit", "está nevando"],
+  ["Clima", "die Temperatur", "a temperatura"],
+  ["Clima", "der Grad", "o grau"],
+
+  // Dias, meses, estações
+  ["Calendário", "der Tag", "o dia"],
+  ["Calendário", "die Woche", "a semana"],
+  ["Calendário", "der Monat", "o mês"],
+  ["Calendário", "das Jahr", "o ano"],
+  ["Calendário", "Montag", "segunda-feira"],
+  ["Calendário", "Dienstag", "terça-feira"],
+  ["Calendário", "Mittwoch", "quarta-feira"],
+  ["Calendário", "Donnerstag", "quinta-feira"],
+  ["Calendário", "Freitag", "sexta-feira"],
+  ["Calendário", "Samstag", "sábado"],
+  ["Calendário", "Sonntag", "domingo"],
+  ["Calendário", "Januar", "janeiro"],
+  ["Calendário", "Februar", "fevereiro"],
+  ["Calendário", "März", "março"],
+  ["Calendário", "April", "abril"],
+  ["Calendário", "Mai", "maio"],
+  ["Calendário", "Juni", "junho"],
+  ["Calendário", "Juli", "julho"],
+  ["Calendário", "August", "agosto"],
+  ["Calendário", "September", "setembro"],
+  ["Calendário", "Oktober", "outubro"],
+  ["Calendário", "November", "novembro"],
+  ["Calendário", "Dezember", "dezembro"],
+  ["Calendário", "der Frühling", "a primavera"],
+  ["Calendário", "der Sommer", "o verão"],
+  ["Calendário", "der Herbst", "o outono"],
+  ["Calendário", "der Winter", "o inverno"],
+  ["Calendário", "heute", "hoje"],
+  ["Calendário", "morgen", "amanhã"],
+  ["Calendário", "gestern", "ontem"],
+
+  // Verbos comuns
+  ["Verbos", "sein", "ser / estar"],
+  ["Verbos", "haben", "ter"],
+  ["Verbos", "machen", "fazer"],
+  ["Verbos", "gehen", "ir"],
+  ["Verbos", "kommen", "vir"],
+  ["Verbos", "sehen", "ver"],
+  ["Verbos", "sagen", "dizer"],
+  ["Verbos", "wissen", "saber"],
+  ["Verbos", "nehmen", "pegar"],
+  ["Verbos", "geben", "dar"],
+  ["Verbos", "finden", "encontrar"],
+  ["Verbos", "denken", "pensar"],
+  ["Verbos", "bleiben", "ficar"],
+  ["Verbos", "stehen", "estar em pé"],
+  ["Verbos", "liegen", "estar deitado"],
+  ["Verbos", "sitzen", "sentar"],
+  ["Verbos", "essen", "comer"],
+  ["Verbos", "trinken", "beber"],
+  ["Verbos", "schlafen", "dormir"],
+  ["Verbos", "arbeiten", "trabalhar"],
+  ["Verbos", "spielen", "brincar / jogar"],
+  ["Verbos", "lernen", "aprender"],
+  ["Verbos", "lesen", "ler"],
+  ["Verbos", "schreiben", "escrever"],
+  ["Verbos", "sprechen", "falar"],
+  ["Verbos", "hören", "ouvir"],
+  ["Verbos", "verstehen", "entender"],
+  ["Verbos", "kaufen", "comprar"],
+  ["Verbos", "verkaufen", "vender"],
+  ["Verbos", "bezahlen", "pagar"],
+  ["Verbos", "kosten", "custar"],
+  ["Verbos", "brauchen", "precisar"],
+  ["Verbos", "wollen", "querer"],
+  ["Verbos", "können", "poder / conseguir"],
+  ["Verbos", "müssen", "ter que / dever"],
+  ["Verbos", "dürfen", "ter permissão"],
+  ["Verbos", "sollen", "dever"],
+  ["Verbos", "mögen", "gostar"],
+  ["Verbos", "lieben", "amar"],
+  ["Verbos", "hassen", "odiar"],
+  ["Verbos", "helfen", "ajudar"],
+  ["Verbos", "fragen", "perguntar"],
+  ["Verbos", "antworten", "responder"],
+  ["Verbos", "öffnen", "abrir"],
+  ["Verbos", "schließen", "fechar"],
+  ["Verbos", "beginnen", "começar"],
+  ["Verbos", "enden", "terminar / acabar"],
+  ["Verbos", "warten", "esperar"],
+  ["Verbos", "suchen", "procurar"],
+  ["Verbos", "verlieren", "perder"],
+  ["Verbos", "gewinnen", "ganhar"],
+  ["Verbos", "fahren", "dirigir / viajar"],
+  ["Verbos", "fliegen", "voar"],
+  ["Verbos", "laufen", "correr / andar"],
+  ["Verbos", "springen", "pular"],
+  ["Verbos", "tanzen", "dançar"],
+  ["Verbos", "singen", "cantar"],
+  ["Verbos", "lachen", "rir"],
+  ["Verbos", "weinen", "chorar"],
+  ["Verbos", "kochen", "cozinhar"],
+  ["Verbos", "putzen", "limpar"],
+  ["Verbos", "waschen", "lavar"],
+  ["Verbos", "reparieren", "consertar"],
+  ["Verbos", "bauen", "construir"],
+  ["Verbos", "zeigen", "mostrar"],
+  ["Verbos", "schicken", "enviar"],
+  ["Verbos", "bekommen", "receber"],
+  ["Verbos", "bringen", "trazer"],
+  ["Verbos", "holen", "buscar / pegar"],
+  ["Verbos", "vergessen", "esquecer"],
+  ["Verbos", "erinnern", "lembrar"],
+  ["Verbos", "träumen", "sonhar"],
+  ["Verbos", "hoffen", "ter esperança"],
+  ["Verbos", "glauben", "acreditar"],
+
+  // Adjetivos comuns
+  ["Adjetivos", "groß", "grande"],
+  ["Adjetivos", "klein", "pequeno"],
+  ["Adjetivos", "lang", "longo"],
+  ["Adjetivos", "kurz", "curto"],
+  ["Adjetivos", "hoch", "alto"],
+  ["Adjetivos", "niedrig", "baixo"],
+  ["Adjetivos", "schnell", "rápido"],
+  ["Adjetivos", "langsam", "lento"],
+  ["Adjetivos", "neu", "novo"],
+  ["Adjetivos", "alt", "velho"],
+  ["Adjetivos", "jung", "jovem"],
+  ["Adjetivos", "gut", "bom"],
+  ["Adjetivos", "schlecht", "ruim"],
+  ["Adjetivos", "schön", "bonito"],
+  ["Adjetivos", "hässlich", "feio"],
+  ["Adjetivos", "einfach", "fácil / simples"],
+  ["Adjetivos", "schwierig", "difícil"],
+  ["Adjetivos", "teuer", "caro"],
+  ["Adjetivos", "billig", "barato"],
+  ["Adjetivos", "reich", "rico"],
+  ["Adjetivos", "arm", "pobre"],
+  ["Adjetivos", "stark", "forte"],
+  ["Adjetivos", "schwach", "fraco"],
+  ["Adjetivos", "laut", "alto (som)"],
+  ["Adjetivos", "leise", "baixo (som) / silencioso"],
+  ["Adjetivos", "voll", "cheio"],
+  ["Adjetivos", "leer", "vazio"],
+  ["Adjetivos", "offen", "aberto"],
+  ["Adjetivos", "geschlossen", "fechado"],
+  ["Adjetivos", "richtig", "certo"],
+  ["Adjetivos", "falsch", "errado"],
+  ["Adjetivos", "wichtig", "importante"],
+  ["Adjetivos", "interessant", "interessante"],
+  ["Adjetivos", "langweilig", "chato"],
+  ["Adjetivos", "lustig", "engraçado"],
+  ["Adjetivos", "traurig", "triste"],
+  ["Adjetivos", "glücklich", "feliz"],
+  ["Adjetivos", "müde", "cansado"],
+  ["Adjetivos", "wach", "acordado"],
+  ["Adjetivos", "gesund", "saudável"],
+  ["Adjetivos", "krank", "doente"],
+  ["Adjetivos", "schwer", "pesado / difícil"],
+  ["Adjetivos", "leicht", "leve / fácil"],
+  ["Adjetivos", "weich", "macio"],
+  ["Adjetivos", "hart", "duro"],
+  ["Adjetivos", "glatt", "liso"],
+  ["Adjetivos", "rau", "áspero"],
+  ["Adjetivos", "nass", "molhado"],
+  ["Adjetivos", "trocken", "seco"],
+
+  // Trabalho e profissões
+  ["Trabalho", "der Beruf", "a profissão"],
+  ["Trabalho", "die Arbeit", "o trabalho"],
+  ["Trabalho", "der Chef", "o chefe"],
+  ["Trabalho", "der Kollege", "o colega"],
+  ["Trabalho", "der Arzt", "o médico"],
+  ["Trabalho", "die Ärztin", "a médica"],
+  ["Trabalho", "der Lehrer", "o professor"],
+  ["Trabalho", "die Lehrerin", "a professora"],
+  ["Trabalho", "der Koch", "o cozinheiro / chef de cozinha"],
+  ["Trabalho", "der Bäcker", "o padeiro"],
+  ["Trabalho", "der Friseur", "o cabeleireiro / barbeiro"],
+  ["Trabalho", "der Verkäufer", "o vendedor"],
+  ["Trabalho", "der Ingenieur", "o engenheiro"],
+  ["Trabalho", "der Anwalt", "o advogado"],
+  ["Trabalho", "der Polizist", "o policial"],
+  ["Trabalho", "der Kellner", "o garçom"],
+  ["Trabalho", "der Fahrer", "o motorista"],
+  ["Trabalho", "das Büro", "o escritório"],
+  ["Trabalho", "die Firma", "a empresa"],
+  ["Trabalho", "das Gehalt", "o salário"],
+  ["Trabalho", "die Bewerbung", "a candidatura (emprego)"],
+  ["Trabalho", "das Interview", "a entrevista"],
+  ["Trabalho", "der Vertrag", "o contrato"],
+  ["Trabalho", "der Urlaub", "as férias"],
+  ["Trabalho", "die Rente", "a aposentadoria"],
+  ["Trabalho", "kündigen", "demitir / pedir demissão"],
+  ["Trabalho", "einstellen", "contratar"],
+
+  // Cidade e lugares
+  ["Cidade", "die Stadt", "a cidade"],
+  ["Cidade", "das Dorf", "a vila / vilarejo"],
+  ["Cidade", "die Straße", "a rua"],
+  ["Cidade", "der Platz", "a praça"],
+  ["Cidade", "der Park", "o parque"],
+  ["Cidade", "die Brücke", "a ponte"],
+  ["Cidade", "das Gebäude", "o prédio"],
+  ["Cidade", "die Kirche", "a igreja"],
+  ["Cidade", "die Schule", "a escola"],
+  ["Cidade", "die Universität", "a universidade"],
+  ["Cidade", "das Krankenhaus", "o hospital"],
+  ["Cidade", "die Apotheke", "a farmácia"],
+  ["Cidade", "der Supermarkt", "o supermercado"],
+  ["Cidade", "der Markt", "o mercado"],
+  ["Cidade", "das Restaurant", "o restaurante"],
+  ["Cidade", "das Café", "o café (lugar)"],
+  ["Cidade", "die Bäckerei", "a padaria"],
+  ["Cidade", "die Bank", "o banco"],
+  ["Cidade", "das Rathaus", "a prefeitura"],
+  ["Cidade", "der Bahnhof", "a estação de trem"],
+  ["Cidade", "der Flughafen", "o aeroporto"],
+  ["Cidade", "das Hotel", "o hotel"],
+  ["Cidade", "das Museum", "o museu"],
+  ["Cidade", "die Bibliothek", "a biblioteca"],
+  ["Cidade", "der Friedhof", "o cemitério"],
+
+  // Viagem e transporte
+  ["Viagem", "die Reise", "a viagem"],
+  ["Viagem", "das Auto", "o carro"],
+  ["Viagem", "der Bus", "o ônibus"],
+  ["Viagem", "der Zug", "o trem"],
+  ["Viagem", "das Flugzeug", "o avião"],
+  ["Viagem", "das Schiff", "o navio"],
+  ["Viagem", "das Fahrrad", "a bicicleta"],
+  ["Viagem", "die U-Bahn", "o metrô"],
+  ["Viagem", "das Taxi", "o táxi"],
+  ["Viagem", "der Führerschein", "a carteira de motorista"],
+  ["Viagem", "das Ticket", "a passagem"],
+  ["Viagem", "der Koffer", "a mala"],
+  ["Viagem", "der Reisepass", "o passaporte"],
+  ["Viagem", "die Grenze", "a fronteira"],
+  ["Viagem", "die Ankunft", "a chegada"],
+  ["Viagem", "die Abfahrt", "a partida"],
+  ["Viagem", "die Verspätung", "o atraso"],
+  ["Viagem", "das Gepäck", "a bagagem"],
+  ["Viagem", "der Sitzplatz", "o assento"],
+  ["Viagem", "die Straßenbahn", "o bonde / VLT"],
+  ["Viagem", "die Kreuzung", "o cruzamento"],
+  ["Viagem", "die Ampel", "o semáforo"],
+  ["Viagem", "parken", "estacionar"],
+  ["Viagem", "tanken", "abastecer"],
+
+  // Animais
+  ["Animais", "das Tier", "o animal"],
+  ["Animais", "der Hund", "o cachorro"],
+  ["Animais", "die Katze", "o gato"],
+  ["Animais", "der Vogel", "o pássaro"],
+  ["Animais", "das Pferd", "o cavalo"],
+  ["Animais", "die Kuh", "a vaca"],
+  ["Animais", "das Schwein", "o porco"],
+  ["Animais", "das Schaf", "a ovelha"],
+  ["Animais", "die Ziege", "a cabra"],
+  ["Animais", "das Huhn", "a galinha"],
+  ["Animais", "die Maus", "o rato / camundongo"],
+  ["Animais", "der Löwe", "o leão"],
+  ["Animais", "der Tiger", "o tigre"],
+  ["Animais", "der Elefant", "o elefante"],
+  ["Animais", "der Affe", "o macaco"],
+  ["Animais", "der Bär", "o urso"],
+  ["Animais", "der Wolf", "o lobo"],
+  ["Animais", "der Fuchs", "a raposa"],
+  ["Animais", "das Kaninchen", "o coelho"],
+  ["Animais", "die Schlange", "a cobra"],
+  ["Animais", "der Schmetterling", "a borboleta"],
+  ["Animais", "die Biene", "a abelha"],
+  ["Animais", "die Spinne", "a aranha"],
+  ["Animais", "die Fliege", "a mosca"],
+
+  // Emoções
+  ["Emoções", "die Liebe", "o amor"],
+  ["Emoções", "das Glück", "a felicidade"],
+  ["Emoções", "die Freude", "a alegria"],
+  ["Emoções", "die Angst", "o medo"],
+  ["Emoções", "die Wut", "a raiva"],
+  ["Emoções", "die Überraschung", "a surpresa"],
+  ["Emoções", "die Eifersucht", "o ciúme"],
+  ["Emoções", "die Einsamkeit", "a solidão"],
+  ["Emoções", "die Hoffnung", "a esperança"],
+  ["Emoções", "die Sorge", "a preocupação"],
+  ["Emoções", "stolz", "orgulhoso"],
+  ["Emoções", "verliebt", "apaixonado"],
+  ["Emoções", "nervös", "nervoso"],
+  ["Emoções", "gelangweilt", "entediado"],
+  ["Emoções", "zufrieden", "satisfeito"],
+  ["Emoções", "enttäuscht", "decepcionado"],
+  ["Emoções", "überrascht", "surpreso"],
+  ["Emoções", "verwirrt", "confuso"],
+  ["Emoções", "entspannt", "relaxado"],
+  ["Emoções", "gestresst", "estressado"],
+
+  // Escola e educação
+  ["Escola", "der Schüler", "o aluno"],
+  ["Escola", "die Prüfung", "a prova"],
+  ["Escola", "die Note", "a nota"],
+  ["Escola", "das Buch", "o livro"],
+  ["Escola", "das Heft", "o caderno"],
+  ["Escola", "der Stift", "a caneta"],
+  ["Escola", "der Bleistift", "o lápis"],
+  ["Escola", "die Tafel", "o quadro"],
+  ["Escola", "die Hausaufgabe", "o dever de casa"],
+  ["Escola", "das Fach", "a matéria (escolar)"],
+  ["Escola", "die Mathematik", "a matemática"],
+  ["Escola", "die Geschichte", "a história"],
+  ["Escola", "die Sprache", "o idioma / língua"],
+  ["Escola", "das Wort", "a palavra"],
+  ["Escola", "der Satz", "a frase"],
+  ["Escola", "die Frage", "a pergunta"],
+  ["Escola", "die Antwort", "a resposta"],
+
+  // Tecnologia
+  ["Tecnologia", "der Computer", "o computador"],
+  ["Tecnologia", "das Handy", "o celular"],
+  ["Tecnologia", "das Internet", "a internet"],
+  ["Tecnologia", "die E-Mail", "o e-mail"],
+  ["Tecnologia", "die App", "o aplicativo"],
+  ["Tecnologia", "das Passwort", "a senha"],
+  ["Tecnologia", "die Website", "o site"],
+  ["Tecnologia", "der Bildschirm", "a tela"],
+  ["Tecnologia", "die Tastatur", "o teclado"],
+  ["Tecnologia", "laden", "carregar"],
+  ["Tecnologia", "herunterladen", "baixar (download)"],
+  ["Tecnologia", "speichern", "salvar"],
+  ["Tecnologia", "löschen", "apagar / deletar"],
+];
+
+if (typeof module !== "undefined") module.exports = VOCAB_DATA;
+
+</script>
+<script>
+(function(){
+  const CATS = ["Todas", ...[...new Set(VOCAB_DATA.map(d => d[0]))]];
+  let currentCategory = "Todas";
+  let currentSearch = "";
+  let filtered = [];
+  let index = 0;
+  let flipped = false;
+  let known = new Set();
+
+  const chipsEl = document.getElementById('chips');
+  const cardEl = document.getElementById('card');
+  const wordDE = document.getElementById('wordDE');
+  const wordPT = document.getElementById('wordPT');
+  const tagFront = document.getElementById('tagFront');
+  const tagBack = document.getElementById('tagBack');
+  const dotFront = document.getElementById('dotFront');
+  const dotBack = document.getElementById('dotBack');
+  const progressBadge = document.getElementById('progressBadge');
+  const knownBtn = document.getElementById('knownBtn');
+  const cardArea = document.getElementById('cardArea');
+  const searchInput = document.getElementById('searchInput');
+  const speakFrontBtn = document.getElementById('speakFront');
+  const speakBackBtn = document.getElementById('speakBack');
+  const tabCards = document.getElementById('tabCards');
+  const tabQuiz = document.getElementById('tabQuiz');
+  const cardsSection = document.getElementById('cardsSection');
+  const quizSection = document.getElementById('quizSection');
+  const quizQuestion = document.getElementById('quizQuestion');
+  const quizOptions = document.getElementById('quizOptions');
+  const quizFeedback = document.getElementById('quizFeedback');
+  const quizDirLabel = document.getElementById('quizDirLabel');
+  const quizNextBtn = document.getElementById('quizNextBtn');
+  const quizCorrectEl = document.getElementById('quizCorrect');
+  const quizWrongEl = document.getElementById('quizWrong');
+  const quizStreakEl = document.getElementById('quizStreak');
+  const bestStreakEl = document.getElementById('bestStreak');
+  const statsBody = document.getElementById('statsBody');
+  const resetQuizBtn = document.getElementById('resetQuizBtn');
+
+  let quizModeActive = false;
+  let sessionCorrect = 0, sessionWrong = 0, sessionStreak = 0;
+  let quizStats = { bestStreak: 0, byCategory: {} };
+  let currentQuizItem = null;
+  let currentQuizDirection = 'de-pt';
+  let answered = false;
+
+  let voicesReady = false;
+  let deVoice = null;
+  let ptVoice = null;
+  let voiceCheckDone = false;
+
+  function pickVoices(){
+    const voices = window.speechSynthesis.getVoices();
+    if(!voices.length) return;
+    deVoice = voices.find(v => v.lang === 'de-DE') || voices.find(v => v.lang && v.lang.startsWith('de'));
+    ptVoice = voices.find(v => v.lang === 'pt-BR') || voices.find(v => v.lang && v.lang.startsWith('pt'));
+    voicesReady = true;
+    voiceCheckDone = true;
+    updateAudioWarning();
+  }
+  if('speechSynthesis' in window){
+    pickVoices();
+    window.speechSynthesis.onvoiceschanged = pickVoices;
+    // se depois de 1.5s nenhuma voz foi carregada, avisa o usuário
+    setTimeout(() => {
+      if(!voiceCheckDone){
+        voiceCheckDone = true;
+        updateAudioWarning();
+      }
+    }, 1500);
+  } else {
+    voiceCheckDone = true;
+  }
+
+  function updateAudioWarning(){
+    const el = document.getElementById('audioWarning');
+    if(!el) return;
+    if(!('speechSynthesis' in window)){
+      el.textContent = '🔇 Este navegador não suporta pronúncia por voz. Tente abrir o arquivo no Chrome.';
+      el.style.display = 'block';
+    } else if(voiceCheckDone && !deVoice && !ptVoice){
+      el.textContent = '🔇 Nenhuma voz de fala foi encontrada neste app/navegador. Tente abrir o arquivo direto no Chrome, ou instale "Google Text-to-Speech" nas configurações do celular.';
+      el.style.display = 'block';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  function speak(text, lang, btn){
+    if(!('speechSynthesis' in window)){
+      updateAudioWarning();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang;
+    utter.rate = 0.9;
+    if(lang === 'de-DE' && deVoice) utter.voice = deVoice;
+    if(lang === 'pt-BR' && ptVoice) utter.voice = ptVoice;
+    if(btn){
+      utter.onstart = () => btn.classList.add('speaking');
+      utter.onend = () => btn.classList.remove('speaking');
+      utter.onerror = () => { btn.classList.remove('speaking'); updateAudioWarning(); };
+    }
+    // chamada direta e síncrona: no iOS Safari, qualquer atraso (setTimeout) quebra a
+    // permissão de toque do usuário e o áudio simplesmente não sai, sem erro visível.
+    window.speechSynthesis.speak(utter);
+  }
+
+  function wordId(item){ return item[0] + '|' + item[1]; }
+
+  // Armazenamento: usa window.storage quando disponível (dentro do site da Claude),
+  // e localStorage como padrão — necessário para o arquivo funcionar quando baixado
+  // e aberto diretamente no navegador/celular.
+  async function storageGetValue(key){
+    if(typeof window.storage !== 'undefined' && window.storage && window.storage.get){
+      try{
+        const res = await window.storage.get(key, false);
+        if(res && res.value) return res.value;
+      }catch(e){ /* cai para localStorage */ }
+    }
+    try{ return localStorage.getItem(key); }catch(e){ return null; }
+  }
+
+  async function storageSetValue(key, value){
+    if(typeof window.storage !== 'undefined' && window.storage && window.storage.set){
+      try{
+        await window.storage.set(key, value, false);
+        return;
+      }catch(e){ /* cai para localStorage */ }
+    }
+    try{ localStorage.setItem(key, value); }catch(e){ console.error('Erro ao salvar dados', e); }
+  }
+
+  async function loadKnown(){
+    try{
+      const val = await storageGetValue('known-words');
+      if(val) known = new Set(JSON.parse(val));
+    }catch(e){ /* no saved progress yet */ }
+    updateProgressBadge();
+  }
+
+  async function saveKnown(){
+    await storageSetValue('known-words', JSON.stringify([...known]));
+  }
+
+  async function loadQuizStats(){
+    try{
+      const val = await storageGetValue('quiz-stats');
+      if(val){
+        const parsed = JSON.parse(val);
+        quizStats = { bestStreak: parsed.bestStreak || 0, byCategory: parsed.byCategory || {} };
+      }
+    }catch(e){ /* sem estatísticas salvas ainda */ }
+  }
+
+  async function saveQuizStats(){
+    await storageSetValue('quiz-stats', JSON.stringify(quizStats));
+  }
+
+  function renderStatsTable(){
+    const cats = Object.keys(quizStats.byCategory).sort((a,b) => a.localeCompare(b, 'pt-BR'));
+    if(cats.length === 0){
+      statsBody.innerHTML = '<tr><td colspan="3" class="stats-empty">Responda algumas perguntas para ver seu progresso aqui.</td></tr>';
+    } else {
+      statsBody.innerHTML = cats.map(cat => {
+        const s = quizStats.byCategory[cat];
+        const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
+        return `<tr>
+          <td>${cat}</td>
+          <td><span class="pct-bar" style="width:${Math.max(pct,4)}px"></span>${pct}%</td>
+          <td>${s.correct}/${s.total}</td>
+        </tr>`;
+      }).join('');
+    }
+    bestStreakEl.textContent = quizStats.bestStreak;
+  }
+
+  function updateProgressBadge(){
+    progressBadge.innerHTML = `<b>${known.size}</b> / ${VOCAB_DATA.length} aprendidas`;
+  }
+
+  function renderChips(){
+    chipsEl.innerHTML = '';
+    CATS.forEach(cat => {
+      const btn = document.createElement('button');
+      btn.className = 'chip' + (cat === currentCategory ? ' active' : '');
+      btn.textContent = cat;
+      btn.onclick = () => { currentCategory = cat; applyFilter(true); };
+      chipsEl.appendChild(btn);
+    });
+  }
+
+  function applyFilter(reset){
+    const term = currentSearch.trim().toLowerCase();
+    filtered = VOCAB_DATA.filter(item => {
+      const catOk = currentCategory === 'Todas' || item[0] === currentCategory;
+      const searchOk = !term || item[1].toLowerCase().includes(term) || item[2].toLowerCase().includes(term);
+      return catOk && searchOk;
+    });
+    if(reset) index = 0;
+    if(index >= filtered.length) index = 0;
+    renderChips();
+    renderCard();
+    if(quizModeActive) newQuizQuestion();
+  }
+
+  function renderCard(){
+    flipped = false;
+    cardEl.classList.remove('flipped');
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if(filtered.length === 0){
+      cardArea.innerHTML = '<div class="empty-msg">Nenhuma palavra encontrada. Tente outra busca ou categoria.</div>';
+      return;
+    }
+    if(!document.getElementById('card')){
+      location.reload();
+      return;
+    }
+    const item = filtered[index];
+    wordDE.textContent = item[1];
+    wordPT.textContent = item[2];
+    tagFront.textContent = item[0];
+    tagBack.textContent = item[0];
+    const isKnown = known.has(wordId(item));
+    dotFront.classList.toggle('on', isKnown);
+    dotBack.classList.toggle('on', isKnown);
+    knownBtn.textContent = isKnown ? '✓ Aprendida' : '✓ Marcar como aprendida';
+  }
+
+  function next(){
+    if(filtered.length === 0) return;
+    index = (index + 1) % filtered.length;
+    renderCard();
+  }
+  function prev(){
+    if(filtered.length === 0) return;
+    index = (index - 1 + filtered.length) % filtered.length;
+    renderCard();
+  }
+  function shuffle(){
+    for(let i = filtered.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [filtered[i], filtered[j]] = [filtered[j], filtered[i]];
+    }
+    index = 0;
+    renderCard();
+  }
+  function toggleKnown(){
+    if(filtered.length === 0) return;
+    const item = filtered[index];
+    const id = wordId(item);
+    if(known.has(id)) known.delete(id); else known.add(id);
+    updateProgressBadge();
+    saveKnown();
+    renderCard();
+  }
+
+  function shuffleArray(arr){
+    const a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function newQuizQuestion(){
+    if('speechSynthesis' in window) window.speechSynthesis.cancel();
+    quizNextBtn.style.display = 'none';
+    quizFeedback.textContent = '';
+    quizFeedback.className = 'quiz-feedback';
+    answered = false;
+
+    if(filtered.length < 4){
+      quizQuestion.textContent = 'Poucas palavras nesta busca/categoria (mínimo 4) para o quiz.';
+      quizOptions.innerHTML = '';
+      currentQuizItem = null;
+      return;
+    }
+
+    currentQuizItem = filtered[Math.floor(Math.random() * filtered.length)];
+    currentQuizDirection = Math.random() < 0.5 ? 'de-pt' : 'pt-de';
+
+    let questionText, correctAnswer;
+    if(currentQuizDirection === 'de-pt'){
+      questionText = currentQuizItem[1];
+      correctAnswer = currentQuizItem[2];
+      quizDirLabel.textContent = 'Alemão → Português';
+    } else {
+      questionText = currentQuizItem[2];
+      correctAnswer = currentQuizItem[1];
+      quizDirLabel.textContent = 'Português → Alemão';
+    }
+    quizQuestion.textContent = questionText;
+
+    const pool = filtered.filter(x => x !== currentQuizItem);
+    const distractors = shuffleArray(pool).slice(0, 3).map(x => currentQuizDirection === 'de-pt' ? x[2] : x[1]);
+    const options = shuffleArray([correctAnswer, ...distractors]);
+
+    quizOptions.innerHTML = '';
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.textContent = opt;
+      btn.onclick = () => answerQuiz(btn, opt, correctAnswer);
+      quizOptions.appendChild(btn);
+    });
+  }
+
+  function answerQuiz(btn, chosen, correctAnswer){
+    if(answered) return;
+    answered = true;
+    const isCorrect = chosen === correctAnswer;
+    const cat = currentQuizItem[0];
+    if(!quizStats.byCategory[cat]) quizStats.byCategory[cat] = { correct: 0, total: 0 };
+    quizStats.byCategory[cat].total++;
+
+    [...quizOptions.children].forEach(b => {
+      b.disabled = true;
+      if(b.textContent === correctAnswer) b.classList.add('correct');
+      else if(b === btn) b.classList.add('wrong');
+    });
+
+    if(isCorrect){
+      sessionCorrect++;
+      sessionStreak++;
+      quizStats.byCategory[cat].correct++;
+      if(sessionStreak > quizStats.bestStreak) quizStats.bestStreak = sessionStreak;
+      quizFeedback.textContent = '✓ Correto!';
+      quizFeedback.className = 'quiz-feedback correct';
+    } else {
+      sessionWrong++;
+      sessionStreak = 0;
+      quizFeedback.textContent = `✗ Errado — a resposta certa é "${correctAnswer}"`;
+      quizFeedback.className = 'quiz-feedback wrong';
+    }
+
+    quizCorrectEl.textContent = sessionCorrect;
+    quizWrongEl.textContent = sessionWrong;
+    quizStreakEl.textContent = sessionStreak;
+    quizNextBtn.style.display = 'inline-flex';
+    saveQuizStats();
+    renderStatsTable();
+  }
+
+  function switchMode(mode){
+    quizModeActive = (mode === 'quiz');
+    tabCards.classList.toggle('active', !quizModeActive);
+    tabQuiz.classList.toggle('active', quizModeActive);
+    cardsSection.style.display = quizModeActive ? 'none' : '';
+    quizSection.style.display = quizModeActive ? '' : 'none';
+    if(quizModeActive) newQuizQuestion();
+  }
+
+  tabCards.onclick = () => switchMode('cards');
+  tabQuiz.onclick = () => switchMode('quiz');
+  quizNextBtn.onclick = () => newQuizQuestion();
+  resetQuizBtn.onclick = async () => {
+    quizStats = { bestStreak: 0, byCategory: {} };
+    sessionCorrect = 0; sessionWrong = 0; sessionStreak = 0;
+    quizCorrectEl.textContent = 0;
+    quizWrongEl.textContent = 0;
+    quizStreakEl.textContent = 0;
+    await saveQuizStats();
+    renderStatsTable();
+    if(quizModeActive) newQuizQuestion();
+  };
+
+  cardEl.addEventListener('click', () => {
+    flipped = !flipped;
+    cardEl.classList.toggle('flipped', flipped);
+  });
+
+  document.getElementById('nextBtn').onclick = (e) => { e.stopPropagation(); next(); };
+  document.getElementById('prevBtn').onclick = (e) => { e.stopPropagation(); prev(); };
+  document.getElementById('shuffleBtn').onclick = (e) => { e.stopPropagation(); shuffle(); };
+  knownBtn.onclick = (e) => { e.stopPropagation(); toggleKnown(); };
+
+  speakFrontBtn.onclick = (e) => {
+    e.stopPropagation();
+    if(filtered.length === 0) return;
+    speak(filtered[index][1], 'de-DE', speakFrontBtn);
+  };
+  speakBackBtn.onclick = (e) => {
+    e.stopPropagation();
+    if(filtered.length === 0) return;
+    speak(filtered[index][2], 'pt-BR', speakBackBtn);
+  };
+
+  document.getElementById('resetBtn').onclick = async () => {
+    known = new Set();
+    updateProgressBadge();
+    await saveKnown();
+    renderCard();
+  };
+
+  searchInput.addEventListener('input', (e) => {
+    currentSearch = e.target.value;
+    applyFilter(true);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if(e.target.tagName === 'INPUT') return;
+    if(e.code === 'Space'){ e.preventDefault(); flipped = !flipped; cardEl.classList.toggle('flipped', flipped); }
+    if(e.code === 'ArrowRight') next();
+    if(e.code === 'ArrowLeft') prev();
+    if(e.code === 'KeyK') toggleKnown();
+    if(e.code === 'KeyP'){
+      if(filtered.length === 0) return;
+      if(flipped) speak(filtered[index][2], 'pt-BR', speakBackBtn);
+      else speak(filtered[index][1], 'de-DE', speakFrontBtn);
+    }
+  });
+
+  (async function init(){
+    await loadKnown();
+    await loadQuizStats();
+    renderStatsTable();
+    applyFilter(true);
+  })();
+})();
+</script>
+</body>
+</html>
